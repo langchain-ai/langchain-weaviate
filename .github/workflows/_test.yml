@@ -23,7 +23,16 @@ jobs:
           - "3.11"
           - "3.12"
           - "3.13"
-    name: "make test #${{ matrix.python-version }}"
+        # Empty means the default (latest) version in tests/docker-compose.yml
+        weaviate-version: [""]
+        include:
+          - python-version: "3.13"
+            weaviate-version: "1.40.9"
+          - python-version: "3.13"
+            weaviate-version: "1.39.17"
+          - python-version: "3.13"
+            weaviate-version: "1.30.3"
+    name: "make test #${{ matrix.python-version }}${{ matrix.weaviate-version && format(' (Weaviate {0})', matrix.weaviate-version) }}"
     steps:
       - uses: actions/checkout@v4
 
@@ -41,6 +50,8 @@ jobs:
 
       - name: Run core tests
         shell: bash
+        env:
+          WEAVIATE_VERSION: ${{ matrix.weaviate-version }}
         run: |
           make test
 

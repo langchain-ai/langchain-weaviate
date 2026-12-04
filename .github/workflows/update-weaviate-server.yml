@@ -36,7 +36,7 @@ jobs:
           echo "CHANGED=true" >> $GITHUB_ENV
           git checkout -b ${{ env.SOURCE_BRANCH_NAME }} && 
           git commit -m "Update Weaviate version in tests/docker-compose.yml" && 
-          git push --set-upstream origin ${{ env.SOURCE_BRANCH_NAME }}
+          git push --force --set-upstream origin ${{ env.SOURCE_BRANCH_NAME }}
         )
       working-directory: libs/weaviate
 
