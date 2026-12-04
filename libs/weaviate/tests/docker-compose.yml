@@ -9,7 +9,7 @@ services:
     - '8080'
     - --scheme
     - http
-    image: semitechnologies/weaviate:1.30.3
+    image: semitechnologies/weaviate:${WEAVIATE_VERSION:-1.41.0}
     ports:
       - "8080"
       - "50051"
