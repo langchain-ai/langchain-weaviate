@@ -164,6 +164,8 @@ def test_vectorstore_with_default_schema() -> None:
 
     # Verify that default schema was created
     assert vectorstore.schema["class"] == "TestClass"
+    # Weaviate >= 1.40 does not create a vector index unless one is configured
+    assert vectorstore.schema["vectorIndexType"] == "hnsw"
     assert vectorstore.schema["properties"][0]["name"] == "text"
     assert vectorstore.schema["MultiTenancyConfig"]["enabled"] is False
     mock_client.collections.create_from_dict.assert_called_once()
