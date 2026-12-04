@@ -1,15 +1,18 @@
 """Test package metadata and imports."""
 
-from langchain_weaviate import __version__, WeaviateVectorStore
+import importlib.metadata
+
+import langchain_weaviate
 
 
-def test_version_is_string() -> None:
-    """Verify that __version__ is a non-empty string."""
-    assert isinstance(__version__, str)
-    assert __version__
-    assert __version__ == "0.0.7"
+def test_version_matches_package_metadata() -> None:
+    """__version__ is derived from the installed distribution."""
+    assert langchain_weaviate.__version__ == importlib.metadata.version(
+        "langchain-weaviate"
+    )
 
 
 def test_all_exports() -> None:
-    """Verify that the public API surface is available."""
-    assert WeaviateVectorStore is not None
+    """Every name in __all__ is available on the package."""
+    for name in langchain_weaviate.__all__:
+        assert hasattr(langchain_weaviate, name)
