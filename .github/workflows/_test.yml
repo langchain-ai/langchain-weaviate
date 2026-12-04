@@ -12,7 +12,22 @@ env:
   POETRY_VERSION: "2.1.3"
 
 jobs:
+  # Read the version from docker-compose.yml so job names always match what runs
+  weaviate-version:
+    runs-on: ubuntu-latest
+    outputs:
+      default: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          version="$(sed -nE 's/.*WEAVIATE_VERSION:-([^}]+)}.*/\1/p' tests/docker-compose.yml)"
+          [ -n "$version" ]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: [weaviate-version]
     defaults:
       run:
         working-directory: ${{ inputs.working-directory }}
@@ -23,8 +38,8 @@ jobs:
           - "3.11"
           - "3.12"
           - "3.13"
-        # Empty means the default (latest) version in tests/docker-compose.yml
-        weaviate-version: [""]
+        weaviate-version:
+          - ${{ needs.weaviate-version.outputs.default }}
         include:
           - python-version: "3.13"
             weaviate-version: "1.40.9"
@@ -32,7 +47,7 @@ jobs:
             weaviate-version: "1.39.17"
           - python-version: "3.13"
             weaviate-version: "1.30.3"
-    name: "make test #${{ matrix.python-version }}${{ matrix.weaviate-version && format(' (Weaviate {0})', matrix.weaviate-version) }}"
+    name: "make test #${{ matrix.python-version }} (Weaviate ${{ matrix.weaviate-version }})"
     steps:
       - uses: actions/checkout@v4
 
