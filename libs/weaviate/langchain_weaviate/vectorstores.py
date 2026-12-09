@@ -48,6 +48,8 @@ logger.addHandler(handler)
 def _default_schema(index_name: str, text_key: str = "text") -> Dict:
     return {
         "class": index_name,
+        # Weaviate >= 1.40 only creates a vector index when one is configured.
+        "vectorIndexType": "hnsw",
         "properties": [
             {
                 "name": text_key,
